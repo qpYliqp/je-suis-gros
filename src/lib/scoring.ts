@@ -8,10 +8,10 @@ import type { Day, Profile, Session, WeighIn } from './types'
 export const SCORING = {
   /** Fenêtre (jours) pour retenir les meilleures performances récentes */
   bestWindow: 42,
-  endurance: { bestTarget: 60, volumeWindow: 14, volumeTarget: 300 },
-  force: { pushupsTarget: 30, squatsTarget: 50, volumeWindow: 14, volumeTarget: 120 },
-  regularite: { window: 28, activeDaysTarget: 12, streakTarget: 8 },
-  forme: { load7Target: 150, load28Target: 600 },
+  endurance: { bestTarget: 90, volumeWindow: 14, volumeTarget: 400 },
+  force: { pushupsTarget: 30, squatsTarget: 50, volumeWindow: 14, volumeTarget: 180 },
+  regularite: { window: 28, activeDaysTarget: 16, streakTarget: 12 },
+  forme: { load7Target: 250, load28Target: 1000 },
   poids: { coefficient: 0.2, maxLossPct: 5, maxLossPctPerWeek: 0.75 },
 } as const
 

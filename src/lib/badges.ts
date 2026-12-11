@@ -53,7 +53,7 @@ export const BADGES: BadgeDef[] = [
   {
     id: 'squats-150',
     name: 'Cuisses d’acier',
-    description: 'Améliorer tes squats de 50 %',
+    description: 'Améliorer tes squats de 50 %',
     icon: 'star',
     check: (c) => {
       const b = c.profile.baseline.squats

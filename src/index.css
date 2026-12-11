@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* Design system : couleurs sémantiques. Les composants n'utilisent que ces jetons. */
+@theme static {
+  --color-bg: #1F2937;
+  --color-card: #313742;
+  --color-card-2: #3B4250;
+  --color-track: #172030;
+  --color-fg: #F8FAFC;
+  --color-muted: #CBD5E1;
+  --color-primary: #F97316;
+  --color-on-primary: #111827;
+  --color-success: #22C55E;
+  --color-danger: #EF4444;
+  --color-scrim: rgb(17 24 39 / 0.96);
+
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Barlow", system-ui, sans-serif;
+
+  --animate-pop: pop 280ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-fade: fade 200ms ease-out both;
+  --animate-rise: rise 240ms ease-out both;
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.6) rotate(45deg); }
+    to { opacity: 1; transform: scale(1) rotate(45deg); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    background: var(--color-bg);
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  button, [role="button"], a, input, select {
+    touch-action: manipulation;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+/* Barres de progression : transition de largeur (désactivée si mouvement réduit) */
+.bar-fill {
+  transition: width 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

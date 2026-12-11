@@ -47,7 +47,7 @@ export function longGoals(profile: Profile, sessions: Session[], ref: Day): Goal
   const streak = currentStreak(sessions, ref)
   return [
     { id: 'long-pushups', label: `Doubler mes pompes (${b.pushups} → ${tp})`, current: best.pushups, target: tp, unit: '', percent: progressPct(b.pushups, best.pushups, tp) },
-    { id: 'long-squats', label: `Squats +50 % (${b.squats} → ${ts})`, current: best.squats, target: ts, unit: '', percent: progressPct(b.squats, best.squats, ts) },
+    { id: 'long-squats', label: `Squats +50 % (${b.squats} → ${ts})`, current: best.squats, target: ts, unit: '', percent: progressPct(b.squats, best.squats, ts) },
     { id: 'long-continuous', label: `Bouger ${tc} min d’affilée`, current: best.continuous, target: tc, unit: 'min', percent: progressPct(b.walkMinutes, best.continuous, tc) },
     { id: 'long-streak', label: `${longTargets.streak} semaines actives d’affilée`, current: streak, target: longTargets.streak, unit: 'sem.', percent: progressPct(0, streak, longTargets.streak) },
   ]

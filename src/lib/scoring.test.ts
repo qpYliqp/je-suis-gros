@@ -19,8 +19,8 @@ const REF = '2026-12-11' // vendredi
 describe('jauges', () => {
   it('sans séance, seules les références comptent', () => {
     const g = computeGauges(profile(), [], REF)
-    // Endurance : 0,5 × 15/60 = 12,5 % → 13
-    expect(g.endurance).toBe(13)
+    // Endurance : 0,5 × 15/90 = 8,3 % → 8
+    expect(g.endurance).toBe(8)
     // Force : 0,35 × 6/30 + 0,35 × 20/50 = 0,07 + 0,14 = 21 %
     expect(g.force).toBe(21)
     expect(g.regularite).toBe(0)
@@ -43,20 +43,20 @@ describe('jauges', () => {
   it('l’endurance utilise la meilleure durée cardio/marche récente et le volume sur 14 jours', () => {
     const s = [session('2026-12-10', { type: 'marche', duration: 45 }), session('2026-12-01', { type: 'cardio', duration: 30 })]
     const g = computeGauges(profile(), s, REF)
-    // 0,5 × 45/60 + 0,5 × 75/300 = 0,375 + 0,125 = 50 %
-    expect(g.endurance).toBe(50)
+    // 0,5 × 45/90 + 0,5 × 75/400 = 0,25 + 0,094 = 34 %
+    expect(g.endurance).toBe(34)
   })
 
   it('une séance de renfo ne compte pas pour l’endurance', () => {
     const g = computeGauges(profile(), [session('2026-12-10', { type: 'renfo', duration: 90 })], REF)
-    expect(g.endurance).toBe(13)
+    expect(g.endurance).toBe(8)
   })
 
   it('la force intègre les répétitions récentes et le volume de renfo', () => {
     const s = [session('2026-12-10', { type: 'renfo', duration: 60, pushups: 15, squats: 25 })]
     const g = computeGauges(profile(), s, REF)
-    // 0,35 × 15/30 + 0,35 × 25/50 + 0,3 × 60/120 = 0,175 + 0,175 + 0,15 = 50 %
-    expect(g.force).toBe(50)
+    // 0,35 × 15/30 + 0,35 × 25/50 + 0,3 × 60/180 = 0,175 + 0,175 + 0,1 = 45 %
+    expect(g.force).toBe(45)
   })
 
   it('les performances de plus de 42 jours ne comptent plus pour la force', () => {
@@ -73,17 +73,17 @@ describe('jauges', () => {
     // 3 séances/semaine pendant 4 semaines = 12 jours actifs
     const s = [0, 2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 25].map((d) => session(addDays(REF, -d)))
     const g = computeGauges(profile(), s, REF)
-    // 0,7 × 1 + 0,3 × série/8 ; série = 4 ou 5 semaines selon le découpage
+    // 0,7 × 12/16 + 0,3 × série/12 ; série = 4 ou 5 semaines selon le découpage
     const streak = currentStreak(s, REF)
-    expect(g.regularite).toBe(Math.round((0.7 + (0.3 * streak) / 8) * 100))
+    expect(g.regularite).toBe(Math.round((0.7 * (12 / 16) + (0.3 * streak) / 12) * 100))
   })
 
   it('la forme dépend de la charge (durée × intensité)', () => {
     expect(sessionLoad({ duration: 30, intensity: 3 })).toBe(37.5)
     expect(sessionLoad({ duration: 40, intensity: 1 })).toBe(30)
     const g = computeGauges(profile(), [session(REF, { duration: 60, intensity: 5 })], REF)
-    // charge 105 : 0,6 × 105/150 + 0,4 × 105/600 = 0,42 + 0,07 = 49 %
-    expect(g.forme).toBe(49)
+    // charge 105 : 0,6 × 105/250 + 0,4 × 105/1000 = 0,252 + 0,042 = 29 %
+    expect(g.forme).toBe(29)
   })
 })
 
