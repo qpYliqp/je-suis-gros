@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option A — Blocs nets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --c-bg:#1F2937; --c-card:#313742; --c-card-2:#3B4250; --c-fg:#F8FAFC; --c-muted:#CBD5E1;
+    --c-primary:#F97316; --c-on-primary:#111827; --c-success:#22C55E; --c-danger:#EF4444; --c-track:#1A2230;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0B0F17;color:var(--c-fg);font:16px/1.45 Barlow,system-ui,sans-serif;padding:24px}
+  h1.page{font:700 28px Barlow Condensed,sans-serif;margin-bottom:4px}
+  p.lead{color:var(--c-muted);margin-bottom:24px}
+  .screens{display:flex;flex-wrap:wrap;gap:32px}
+  .label{font:600 14px Barlow,sans-serif;color:var(--c-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+  .phone{width:412px;height:915px;background:var(--c-bg);border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 0 0 2px #2b3442}
+  .status{height:32px;flex:none}
+  .content{flex:1;overflow:hidden;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .h{font-family:Barlow Condensed,sans-serif;font-weight:700;letter-spacing:.01em}
+  .muted{color:var(--c-muted)}
+  .card{background:var(--c-card);border-radius:12px;padding:16px}
+  .row{display:flex;align-items:center;gap:12px}
+  .between{justify-content:space-between}
+  .tier{background:var(--c-primary);color:var(--c-on-primary);border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:flex-end}
+  .tier .name{font:800 44px/1 Barlow Condensed,sans-serif;text-transform:uppercase}
+  .tier .score{font:800 64px/0.9 Barlow Condensed,sans-serif}
+  .tier small{font-weight:600;font-size:16px}
+  .xp{height:12px;background:var(--c-track);border-radius:0;overflow:hidden}
+  .xp>i{display:block;height:100%;background:var(--c-success)}
+  .gauge{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center}
+  .gauge .bar{grid-column:1/-1;height:14px;background:var(--c-track)}
+  .gauge .bar>i{display:block;height:100%;background:var(--c-primary)}
+  .gauge .val{font:700 24px Barlow Condensed,sans-serif}
+  .btn{min-height:56px;border:0;border-radius:12px;background:var(--c-primary);color:var(--c-on-primary);font:700 22px Barlow Condensed,sans-serif;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+  .nav{flex:none;height:72px;background:var(--c-card);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:8px}
+  .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--c-muted);font-size:13px;font-weight:600;text-decoration:none;min-height:44px}
+  .nav a.on{color:var(--c-primary)}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chip{min-height:88px;border-radius:12px;background:var(--c-card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 20px Barlow Condensed,sans-serif;text-transform:uppercase;border:3px solid transparent}
+  .chip.on{border-color:var(--c-primary);background:var(--c-card-2)}
+  .seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .seg span{min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--c-card);border-radius:8px;font:700 22px Barlow Condensed,sans-serif}
+  .seg span.on{background:var(--c-primary);color:var(--c-on-primary)}
+  .stepper{display:flex;align-items:center;justify-content:space-between;background:var(--c-card);border-radius:12px;padding:8px}
+  .stepper b{font:800 40px Barlow Condensed,sans-serif}
+  .stepper span{width:48px;height:48px;border-radius:8px;background:var(--c-card-2);display:flex;align-items:center;justify-content:center;font:700 26px Barlow Condensed}
+  .goal .bar{height:12px;background:var(--c-track);margin-top:8px}
+  .goal .bar>i{display:block;height:100%;background:var(--c-success)}
+  .goal .bar.o>i{background:var(--c-primary)}
+  .pct{font:800 28px Barlow Condensed,sans-serif}
+  .section{font:700 18px Barlow Condensed,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--c-muted)}
+  .overlay{position:absolute;inset:0;background:rgba(17,24,39,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+  .burst{width:160px;height:160px;background:var(--c-primary);color:var(--c-on-primary);display:flex;align-items:center;justify-content:center;transform:rotate(45deg);border-radius:16px}
+  .burst .icon{width:72px;height:72px;transform:rotate(-45deg)}
+  .note{max-width:1800px;margin-top:24px;color:var(--c-muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+    <symbol id="i-foot" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol>
+    <symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  </defs>
+</svg>
+
+<h1 class="page">Option A — Blocs nets</h1>
+<p class="lead">Barres horizontales pleines, gros bloc orange pour le palier, une seule action par écran. Lecture de haut en bas.</p>
+<div class="screens">
+
+  <!-- ACCUEIL -->
+  <div>
+    <div class="label">Accueil / Stats</div>
+    <div class="phone">
+      <div class="status"></div>
+      <div class="content">
+        <div class="row between"><div><div class="muted">Salut Alex</div><div class="h" style="font-size:28px">Niveau 4 · 340 XP</div></div><div class="row" style="color:var(--c-primary)"><svg class="icon"><use href="#i-flame"/></svg><b class="h" style="font-size:26px">3 sem.</b></div></div>
+        <div class="tier"><div><small>Palier 2 / 5</small><div class="name">En route</div></div><div class="score">34</div></div>
+        <div><div class="row between muted" style="font-size:14px;margin-bottom:4px"><span>XP vers niveau 5</span><span>340 / 500</span></div><div class="xp"><i style="width:68%"></i></div></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:14px">
+          <div class="gauge"><svg class="icon"><use href="#i-heart"/></svg><span>Endurance</span><span class="val">42%</span><div class="bar"><i style="width:42%"></i></div></div>
+          <div class="gauge"><svg class="icon"><use href="#i-dumbbell"/></svg><span>Force</span><span class="val">28%</span><div class="bar"><i style="width:28%"></i></div></div>
+          <div class="gauge"><svg class="icon"><use href="#i-cal"/></svg><span>Régularité</span><span class="val">55%</span><div class="bar"><i style="width:55%"></i></div></div>
+          <div class="gauge"><svg class="icon"><use href="#i-activity"/></svg><span>Forme</span><span class="val">31%</span><div class="bar"><i style="width:31%"></i></div></div>
+        </div>
+        <div class="card row between"><span class="muted">Prochain palier : <b style="color:var(--c-fg)">Solide</b> à 40</span><span class="h" style="font-size:22px;color:var(--c-success)">+6</span></div>
+        <div style="flex:1"></div>
+        <button class="btn"><svg class="icon"><use href="#i-plus"/></svg>Nouvelle séance</button>
+      </div>
+      <nav class="nav"><a class="on"><svg class="icon"><use href="#i-home"/></svg>Accueil</a><a><svg class="icon"><use href="#i-plus"/></svg>Séance</a><a><svg class="icon"><use href="#i-target"/></svg>Objectifs</a><a><svg class="icon"><use href="#i-chart"/></svg>Historique</a></nav>
+    </div>
+  </div>
+
+  <!-- SAISIE -->
+  <div>
+    <div class="label">Saisie de séance</div>
+    <div class="phone">
+      <div class="status"></div>
+      <div class="content">
+        <div class="h" style="font-size:32px">Nouvelle séance</div>
+        <div class="section">Type</div>
+        <div class="chips">
+          <div class="chip on"><svg class="icon"><use href="#i-heart"/></svg>Cardio</div>
+          <div class="chip"><svg class="icon"><use href="#i-dumbbell"/></svg>Renfo</div>
+          <div class="chip"><svg class="icon"><use href="#i-foot"/></svg>Marche</div>
+          <div class="chip"><svg class="icon"><use href="#i-shapes"/></svg>Autre</div>
+        </div>
+        <div class="section">Durée (min)</div>
+        <div class="stepper"><span>−</span><b>30</b><span>+</span></div>
+        <div class="section">Intensité ressentie</div>
+        <div class="seg"><span>1</span><span>2</span><span class="on">3</span><span>4</span><span>5</span></div>
+        <div class="muted" style="font-size:14px">1 = tranquille · 5 = à fond</div>
+        <div class="card row between"><span>Pompes / squats (facultatif)</span><svg class="icon"><use href="#i-plus"/></svg></div>
+        <div style="flex:1"></div>
+        <button class="btn"><svg class="icon"><use href="#i-check"/></svg>Enregistrer · +48 XP</button>
+      </div>
+      <nav class="nav"><a><svg class="icon"><use href="#i-home"/></svg>Accueil</a><a class="on"><svg class="icon"><use href="#i-plus"/></svg>Séance</a><a><svg class="icon"><use href="#i-target"/></svg>Objectifs</a><a><svg class="icon"><use href="#i-chart"/></svg>Historique</a></nav>
+    </div>
+  </div>
+
+  <!-- OBJECTIFS -->
+  <div>
+    <div class="label">Objectifs</div>
+    <div class="phone">
+      <div class="status"></div>
+      <div class="content">
+        <div class="h" style="font-size:32px">Objectifs</div>
+        <div class="section">Cette semaine</div>
+        <div class="card goal"><div class="row between"><span>Séances</span><span class="pct">2/3 · 67%</span></div><div class="bar o"><i style="width:67%"></i></div></div>
+        <div class="card goal"><div class="row between"><span>Minutes actives</span><span class="pct">90/90 · 100%</span></div><div class="bar"><i style="width:100%"></i></div></div>
+        <div class="section">Long terme</div>
+        <div class="card goal"><div class="row between"><span>Doubler mes pompes (8 → 16)</span><span class="pct">38%</span></div><div class="bar o"><i style="width:38%"></i></div></div>
+        <div class="card goal"><div class="row between"><span>Squats +50 % (20 → 30)</span><span class="pct">60%</span></div><div class="bar o"><i style="width:60%"></i></div></div>
+        <div class="card goal"><div class="row between"><span>Marcher 45 min d'affilée</span><span class="pct">33%</span></div><div class="bar o"><i style="width:33%"></i></div></div>
+        <div class="section">Badges · 4/12</div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span class="card" style="padding:10px;color:var(--c-primary)"><svg class="icon"><use href="#i-award"/></svg></span>
+          <span class="card" style="padding:10px;color:var(--c-primary)"><svg class="icon"><use href="#i-flame"/></svg></span>
+          <span class="card" style="padding:10px;color:var(--c-primary)"><svg class="icon"><use href="#i-zap"/></svg></span>
+          <span class="card" style="padding:10px;color:var(--c-primary)"><svg class="icon"><use href="#i-trophy"/></svg></span>
+          <span class="card" style="padding:10px;opacity:.4"><svg class="icon"><use href="#i-award"/></svg></span>
+          <span class="card" style="padding:10px;opacity:.4"><svg class="icon"><use href="#i-award"/></svg></span>
+        </div>
+      </div>
+      <nav class="nav"><a><svg class="icon"><use href="#i-home"/></svg>Accueil</a><a><svg class="icon"><use href="#i-plus"/></svg>Séance</a><a class="on"><svg class="icon"><use href="#i-target"/></svg>Objectifs</a><a><svg class="icon"><use href="#i-chart"/></svg>Historique</a></nav>
+    </div>
+  </div>
+
+  <!-- LEVEL UP -->
+  <div>
+    <div class="label">Level up</div>
+    <div class="phone">
+      <div class="status"></div>
+      <div class="content" style="filter:blur(2px)">
+        <div class="tier"><div><small>Palier 2 / 5</small><div class="name">En route</div></div><div class="score">39</div></div>
+      </div>
+      <div class="overlay">
+        <div class="burst"><svg class="icon"><use href="#i-up"/></svg></div>
+        <div class="muted" style="text-transform:uppercase;letter-spacing:.12em;font-weight:600">Nouveau palier</div>
+        <div class="h" style="font-size:64px;line-height:1;text-transform:uppercase;color:var(--c-primary)">Solide</div>
+        <p class="muted">Score global 41. Ta régularité paie : continue comme ça.</p>
+        <button class="btn" style="max-width:280px">Continuer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="note">Points forts : hiérarchie évidente (palier → score → jauges → action), barres faciles à comparer, zéro ornement superflu.</p>
+</body>
+</html>

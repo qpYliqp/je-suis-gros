@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes — comparaison</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{background:#0B0F17;color:#F8FAFC;font:16px/1.5 Barlow,system-ui,sans-serif;padding:24px}
+  h1{font:700 36px Barlow Condensed,sans-serif}
+  p{color:#CBD5E1;max-width:70ch;margin:8px 0 24px}
+  a{color:#F97316}
+  .cols{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px}
+  .col{flex:none;width:440px}
+  .col h2{font:700 24px Barlow Condensed,sans-serif;margin-bottom:4px}
+  .col .tag{display:inline-block;background:#22C55E;color:#111827;font-weight:600;padding:2px 8px;border-radius:6px;font-size:14px;margin-left:8px}
+  iframe{width:440px;height:960px;border:2px solid #313742;border-radius:12px;background:#0B0F17}
+  ul{color:#CBD5E1;padding-left:20px;margin:8px 0 12px;min-height:96px}
+</style>
+</head>
+<body>
+<h1>Trois directions de maquettes</h1>
+<p>Chaque option montre les écrans Accueil/Stats, Saisie de séance, Objectifs et Level up au format 412 px. Faites défiler chaque cadre pour voir tous les écrans, ou ouvrez une option en plein écran. <a href="../">Ouvrir l'application</a>.</p>
+<div class="cols">
+  <div class="col"><h2>A — Blocs nets <span class="tag">Retenue</span></h2>
+    <ul><li>Barres horizontales pleines, faciles à comparer</li><li>Palier dans un gros bloc orange</li><li>Une seule action par écran</li></ul>
+    <a href="option-a.html">Plein écran</a><br><iframe src="option-a.html" title="Option A"></iframe></div>
+  <div class="col"><h2>B — Anneaux HUD</h2>
+    <ul><li>Grand anneau de score + 4 mini-anneaux</li><li>Bouton flottant central</li><li>Plus décoratif, moins dense en information</li></ul>
+    <a href="option-b.html">Plein écran</a><br><iframe src="option-b.html" title="Option B"></iframe></div>
+  <div class="col"><h2>C — Carte de quêtes</h2>
+    <ul><li>Radar hexagonal, vocabulaire « missions »</li><li>Cartes biseautées, grille de fond</li><li>Immersif mais plus lent à lire</li></ul>
+    <a href="option-c.html">Plein écran</a><br><iframe src="option-c.html" title="Option C"></iframe></div>
+</div>
+</body>
+</html>
