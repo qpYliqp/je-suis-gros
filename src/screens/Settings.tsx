@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, Download, RotateCcw, Upload } from 'lucide-react'
-import { db, exportBackup, resetAll, restoreBackup, setMeta } from '../db'
+import { ArrowLeft, Download, RotateCcw, Share2, Upload } from 'lucide-react'
+import { db, resetAll, restoreBackup, setMeta } from '../db'
+import { isNativeApp, saveBackupFile } from '../backupFile'
 import type { Game } from '../hooks/useGame'
 import { useToast } from '../hooks/useToast'
 import { BackupError, parseBackup, type Backup } from '../lib/backup'
-import { today } from '../lib/dates'
+import { formatDayFr } from '../lib/dates'
+import type { LastBackup } from '../lib/backupReminder'
 import type { Settings as SettingsT } from '../lib/types'
 import { hrefs } from '../router'
 import { ConfirmDialog } from '../components/Dialog'
 import { Button, Card, NumberStepper, ScreenTitle, SectionTitle, TextField } from '../components/ui'
 
-export function Settings({ game }: { game: Game }) {
+export function Settings({ game, lastBackup }: { game: Game; lastBackup?: LastBackup }) {
   const notify = useToast()
   const file = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(game.profile.name)
@@ -21,16 +23,14 @@ export function Settings({ game }: { game: Game }) {
   const saveSettings = (patch: Partial<SettingsT>) => setMeta('settings', { ...game.settings, ...patch })
   const saveBaseline = (patch: Partial<typeof game.profile.baseline>) => db.profile.update('me', { baseline: { ...game.profile.baseline, ...patch } })
 
-  const doExport = async () => {
-    const backup = await exportBackup()
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `je-suis-gros-sauvegarde-${today()}.json`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    notify('Sauvegarde téléchargée')
+  const doSave = async (mode: 'share' | 'download') => {
+    try {
+      const r = await saveBackupFile(mode)
+      if (r === 'shared') notify('Sauvegarde envoyée')
+      if (r === 'downloaded') notify('Sauvegarde téléchargée')
+    } catch {
+      setError('La sauvegarde a échoué. Réessaie, ou utilise « Télécharger le fichier ».')
+    }
   }
 
   const onFile = async (f: File | undefined) => {
@@ -78,10 +78,18 @@ export function Settings({ game }: { game: Game }) {
 
       <SectionTitle>Mes données</SectionTitle>
       <Card className="flex flex-col gap-3">
-        <p className="text-muted">Tout reste sur ce téléphone. Exporte une sauvegarde de temps en temps (par ex. dans Google Drive) pour ne rien perdre.</p>
-        <Button onClick={() => void doExport()}>
-          <Download aria-hidden /> Exporter (JSON)
+        <p className="text-muted">
+          Tout reste sur ce téléphone : si tu effaces les données de l’app ou changes de téléphone, elles disparaissent. Envoie une sauvegarde dans Google Drive ou par e-mail de temps en temps.
+        </p>
+        <p className="font-semibold">{lastBackup ? `Dernière sauvegarde : ${formatDayFr(lastBackup.day)}` : 'Aucune sauvegarde pour l’instant'}</p>
+        <Button onClick={() => void doSave('share')}>
+          <Share2 aria-hidden /> Sauvegarder
         </Button>
+        {!isNativeApp() && (
+          <Button variant="secondary" onClick={() => void doSave('download')}>
+            <Download aria-hidden /> Télécharger le fichier
+          </Button>
+        )}
         <Button variant="secondary" onClick={() => file.current?.click()}>
           <Upload aria-hidden /> Importer une sauvegarde
         </Button>
@@ -99,7 +107,7 @@ export function Settings({ game }: { game: Game }) {
 
       <p className="text-center text-sm text-muted">
         Version {__APP_VERSION__} ·{' '}
-        <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="mockups/">
+        <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="https://qpyliqp.github.io/je-suis-gros/mockups/">
           Maquettes
         </a>{' '}
         ·{' '}

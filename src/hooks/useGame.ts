@@ -7,6 +7,7 @@ import { levelFromXp, totalXp } from '../lib/xp'
 import { longGoals, weeklyGoals } from '../lib/goals'
 import { unlockedBadges } from '../lib/badges'
 import { today } from '../lib/dates'
+import { backupReminder, type LastBackup } from '../lib/backupReminder'
 
 export interface RawData {
   profile: Profile | null
@@ -54,6 +55,7 @@ export function computeGame(data: RawData & { profile: Profile }, ref = today())
     long: longGoals(profile, sessions, ref),
     badges: unlockedBadges({ profile, sessions, ref, bestTier }),
     history: scoreHistory(profile, sessions, weights, ref),
+    backup: backupReminder(meta.lastBackup as LastBackup | undefined, sessions.length + weights.length, sessions.length, ref),
   }
 }
 

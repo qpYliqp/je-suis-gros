@@ -3,6 +3,7 @@ import { setMeta } from './db'
 import { useGame, useRawData } from './hooks/useGame'
 import { ToastContext } from './hooks/useToast'
 import { TIERS, type Tier } from './lib/scoring'
+import type { LastBackup } from './lib/backupReminder'
 import { useRoute } from './router'
 import { BottomNav } from './components/BottomNav'
 import { LevelUp } from './components/LevelUp'
@@ -62,7 +63,7 @@ export default function App() {
       )
       break
     case 'settings':
-      screen = <Settings game={game} />
+      screen = <Settings game={game} lastBackup={raw.meta.lastBackup as LastBackup | undefined} />
       break
     default:
       screen = <Home game={game} />

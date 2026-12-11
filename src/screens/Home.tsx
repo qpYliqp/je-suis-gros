@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Activity, CalendarCheck, Dumbbell, Flame, HeartPulse, Plus, Scale, Settings, type LucideIcon } from 'lucide-react'
+import { Activity, CalendarCheck, Dumbbell, Flame, HeartPulse, Plus, Scale, Settings, ShieldAlert, type LucideIcon } from 'lucide-react'
+import { saveBackupFile } from '../backupFile'
+import { useToast } from '../hooks/useToast'
 import type { Game } from '../hooks/useGame'
 import type { Gauges } from '../lib/scoring'
 import { hrefs } from '../router'
@@ -15,6 +17,15 @@ const GAUGES: { key: keyof Gauges; label: string; hint: string; icon: LucideIcon
 
 export function Home({ game }: { game: Game }) {
   const [weighIn, setWeighIn] = useState(false)
+  const notify = useToast()
+  const save = async () => {
+    try {
+      const r = await saveBackupFile()
+      if (r !== 'cancelled') notify(r === 'shared' ? 'Sauvegarde envoyée' : 'Sauvegarde téléchargée')
+    } catch {
+      notify('Sauvegarde impossible : essaie depuis les Réglages')
+    }
+  }
   const { profile, tier, score, level, streak, next } = game
   const lastWeight = game.weights.at(-1)?.weight ?? profile.startWeight
 
@@ -90,9 +101,24 @@ export function Home({ game }: { game: Game }) {
         )}
       </Card>
 
-      <button type="button" onClick={() => setWeighIn(true)} className="inline-flex min-h-11 items-center gap-2 self-start rounded-lg px-1 font-semibold text-muted underline-offset-4 hover:underline">
-        <Scale aria-hidden size={20} /> Ajouter une pesée (facultatif)
-      </button>
+      {game.backup.due && (
+        <section aria-label="Rappel de sauvegarde" className="flex items-center gap-3 rounded-xl border-2 border-primary bg-card p-3">
+          <ShieldAlert aria-hidden className="shrink-0 text-primary" />
+          <p className="min-w-0 flex-1 leading-snug">
+            {game.backup.daysSince === null ? 'Tes progrès ne sont pas encore sauvegardés.' : `Dernière sauvegarde il y a ${game.backup.daysSince} jours.`}
+          </p>
+          <button type="button" onClick={() => void save()} className="min-h-11 shrink-0 rounded-lg bg-card-2 px-3 font-semibold">
+            Sauvegarder
+          </button>
+        </section>
+      )}
+
+      {/* Une seule action secondaire à la fois, pour garder « Nouvelle séance » visible sans défiler */}
+      {!game.backup.due && (
+        <button type="button" onClick={() => setWeighIn(true)} className="inline-flex min-h-11 items-center gap-2 self-start rounded-lg px-1 font-semibold text-muted underline-offset-4 hover:underline">
+          <Scale aria-hidden size={20} /> Ajouter une pesée (facultatif)
+        </button>
+      )}
 
       <div className="flex-1" />
       <a href={hrefs.log} className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary font-display text-[22px] font-bold tracking-wide text-on-primary uppercase transition-transform duration-150 active:scale-[0.98]">

@@ -116,7 +116,7 @@ try {
   // Import du jeu de démonstration → doit déclencher le level up
   await page.getByRole('link', { name: 'Réglages' }).click()
   await shot(page, '08-reglages')
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /Importer/ }).click()])
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /Importer une/ }).click()])
   await chooser.setFiles(backupPath)
   await page.getByRole('button', { name: 'Importer', exact: true }).click()
   await page.getByRole('alertdialog').waitFor({ timeout: 5000 })
@@ -132,10 +132,11 @@ try {
   await shot(page, '12-historique')
   await page.getByRole('link', { name: /Modifier la séance/ }).first().click()
   await shot(page, '13-modifier-seance', false)
-  await page.getByRole('link', { name: 'Accueil', exact: true }).click()
+  await page.getByRole('link', { name: 'Historique', exact: true }).click()
   await page.getByRole('button', { name: /Ajouter une pesée/ }).click()
   await shot(page, '14-pesee', false)
   await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'Accueil', exact: true }).click()
 
   // Focus visible : tabulation sur l'accueil
   await page.keyboard.press('Tab')
