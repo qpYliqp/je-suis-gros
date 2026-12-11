@@ -65,3 +65,26 @@ Export JSON versionné (`app`, `version`). L'import valide chaque champ (`parseB
 ## Phase 4 — Livraison
 - Le workflow `.github/workflows/deploy.yml` lance les tests puis le build, et déploie `dist/` (app + `mockups/`) sur Pages à chaque push sur `main`.
 - **Bloqué pendant cette session** : le push (sur la branche de travail comme sur `main`) a été refusé (HTTP 403, l'app GitHub Claude n'a pas accès au dépôt), et l'activation de Pages via l'API aussi. Il faut donc pousser, puis régler une fois *Settings → Pages → Source : GitHub Actions*.
+
+## Après livraison : app Android et sauvegarde
+
+### APK Android avec Capacitor
+Demande : une « vraie » app mobile. La PWA est conservée (rien à installer pour la tester), et un **APK** est ajouté.
+- **Capacitor plutôt que TWA (Bubblewrap)** : une TWA n'est qu'un raccourci vers le site, elle dépend de son hébergement et partage les données de Chrome. Capacitor **embarque l'app dans l'APK** : elle fonctionne sans le site, et ses données ne sont pas effacées quand on vide Chrome. Le code React est le même, seul le build change (`vite build --mode android` : base `/`, pas de service worker, inutile dans l'APK).
+- **APK construit par GitHub Actions** (`android.yml`) et publié dans une Release : lien fixe `releases/latest/download/je-suis-gros.apk`, à ouvrir depuis le téléphone. Rien à compiler soi-même.
+- **Clé de signature fixe dans le dépôt** (`android/app/je-suis-gros.keystore`, mot de passe dans `build.gradle`). Sans clé fixe, chaque build serait signé différemment, Android refuserait la mise à jour et il faudrait désinstaller, donc perdre ses données. Une clé publique dans le dépôt permettrait à quelqu'un de signer une fausse mise à jour, mais il faudrait aussi qu'elle arrive sur ce téléphone : risque acceptable pour une app perso installée à la main. Pour durcir, mettre la clé dans des secrets GitHub (`ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`…, déjà lus par `build.gradle`).
+- `versionCode` = numéro d'exécution du workflow, pour que chaque APK soit plus récent que le précédent.
+- `minifyEnabled false` : le gain de taille est négligeable (le gros de l'app est du JavaScript) et ça évite des erreurs ProGuard qu'on ne peut pas voir sans build local.
+- Barres système : gestion native des marges de Capacitor 9 (le contenu ne passe pas sous la barre d'état), icônes claires sur fond sombre.
+- Icônes Android et écran de démarrage générés par `@capacitor/assets` à partir du même logo.
+- Capacitor 9 exige **Node 24** : les deux workflows utilisent Node 24.
+- **Non vérifié ici** : le build Gradle n'a pas pu tourner dans cette session, car le SDK Android se télécharge depuis dl.google.com, bloqué par le réseau. Le build web, `cap sync` et la configuration sont vérifiés ; la compilation de l'APK le sera au premier passage du workflow.
+
+### Données de l'APK et de la version web
+Ce sont deux stockages séparés (deux origines différentes). On passe de l'un à l'autre par sauvegarde puis import ; c'est indiqué dans le README.
+
+### Sauvegarde : rappel et partage
+- **Partage** plutôt que téléchargement : un tap ouvre le menu de partage d'Android (Drive, Gmail…). Dans l'APK : fichier temporaire (`@capacitor/filesystem`) puis `@capacitor/share`, car la WebView ne gère ni le téléchargement de blob ni `navigator.share`. Dans Chrome : `navigator.share` avec un fichier si possible, sinon téléchargement. Un bouton « Télécharger le fichier » reste disponible sur le web.
+- **Rappel sur l'accueil** dès 3 séances sans aucune sauvegarde, puis si la dernière sauvegarde date d'au moins 7 jours et qu'il y a eu des ajouts depuis (fonction pure `backupReminder`, testée). On compte les éléments (séances + pesées) au moment de la sauvegarde ; une simple modification ne relance pas le rappel, c'est volontaire pour ne pas harceler.
+- Quand le rappel est affiché, le lien « Ajouter une pesée » de l'accueil est masqué (il reste dans l'Historique), pour que « Nouvelle séance » reste visible sans défiler à 412×915.
+- Sauvegarde automatique vers Google Drive écartée pour l'instant : il faudrait un identifiant OAuth Google Cloud à créer par l'utilisateur.

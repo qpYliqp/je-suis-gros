@@ -1,0 +1,53 @@
+name: APK Android
+
+# Construit l'APK (Capacitor) et le publie dans une Release GitHub :
+# lien fixe https://github.com/qpYliqp/je-suis-gros/releases/latest/download/je-suis-gros.apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm test
+      - name: Build web + synchronisation Capacitor
+        run: npm run build:android
+      - name: Build APK signé
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../je-suis-gros.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: je-suis-gros-apk
+          path: je-suis-gros.apk
+      - name: Publier la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-1.0.${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" je-suis-gros.apk \
+            --title "APK 1.0.${GITHUB_RUN_NUMBER}" \
+            --notes "Télécharge je-suis-gros.apk depuis le téléphone, ouvre-le et autorise l'installation. Les mises à jour s'installent par-dessus sans perdre les données." \
+            --latest

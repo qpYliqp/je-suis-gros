@@ -5,16 +5,20 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json' with { type: 'json' }
 
-// L'app est servie par GitHub Pages sous /je-suis-gros/
-const base = '/je-suis-gros/'
-
-export default defineConfig({
+// Web : servie par GitHub Pages sous /je-suis-gros/
+// APK (`vite build --mode android`) : servie à la racine par Capacitor, sans service worker
+export default defineConfig(({ mode }) => {
+  const android = mode === 'android'
+  const base = android ? '/' : '/je-suis-gros/'
+  return {
   base,
+  build: { outDir: android ? 'dist-android' : 'dist' },
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      disable: android,
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
@@ -46,4 +50,5 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts'],
   },
+}
 })
