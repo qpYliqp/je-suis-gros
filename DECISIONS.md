@@ -63,4 +63,5 @@ Export JSON versionné (`app`, `version`). L'import valide chaque champ (`parseB
 - Hors-ligne vérifié : après installation du service worker, l'app et l'historique se rechargent réseau coupé.
 
 ## Phase 4 — Livraison
-- Pages est configuré en mode « GitHub Actions » ; le workflow lance les tests puis le build avant de déployer.
+- Le workflow `.github/workflows/deploy.yml` lance les tests puis le build, et déploie `dist/` (app + `mockups/`) sur Pages à chaque push sur `main`.
+- **Bloqué pendant cette session** : le push (sur la branche de travail comme sur `main`) a été refusé (HTTP 403, l'app GitHub Claude n'a pas accès au dépôt), et l'activation de Pages via l'API aussi. Il faut donc pousser, puis régler une fois *Settings → Pages → Source : GitHub Actions*.
